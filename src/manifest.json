@@ -1,7 +1,7 @@
 {
     "manifest_version": 2,
     "name": "Dark Mode Express",
-    "version": "4.9.135.1",
+    "version": "4.9.136.1",
     "author": "Pharaoh2k, based on Dark Reader by Alexander Shutau",
     "description": "__MSG_extension_description__",
     "default_locale": "en",
