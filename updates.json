@@ -11,6 +11,11 @@
           "version": "4.9.137.1",
           "update_link": "https://github.com/Pharaoh2k/dark-mode-express/releases/download/v4.9.137.1/dark-mode-express-4.9.137.1.xpi",
           "update_hash": "sha256:0f76c289ae6d6d2d40b3115d8fc2148abeef7507370ce8991408b45028012818"
+        },
+        {
+          "version": "4.9.138.1",
+          "update_link": "https://github.com/Pharaoh2k/dark-mode-express/releases/download/v4.9.138.1/dark-mode-express-4.9.138.1.xpi",
+          "update_hash": "sha256:2e46d0bef0c284a21d2725bb4b17b5f8cea6c40a4410b7f48188872f2f0b79b4"
         }
       ]
     }
