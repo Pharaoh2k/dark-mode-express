@@ -2,7 +2,7 @@ import type {DetectorHint} from '../definitions';
 import {getSRGBLightness, parseColorWithCache} from '../utils/color';
 import {isSystemDarkModeEnabled} from '../utils/media-query';
 
-import {calculateLayout} from './utils/dom';
+import {calculateLayout} from './utils/layout';
 
 const COLOR_SCHEME_META_SELECTOR = 'meta[name="color-scheme"]';
 
@@ -126,8 +126,7 @@ function checkRenderedPage(): boolean {
         );
     drSheets.forEach((sheet) => sheet.disabled = true);
 
-    calculateLayout();
-    const darkThemeDetected = hasBuiltInDarkTheme();
+    const darkThemeDetected = calculateLayout() && hasBuiltInDarkTheme();
 
     drSheets.forEach((sheet) => sheet.disabled = false);
     return darkThemeDetected;

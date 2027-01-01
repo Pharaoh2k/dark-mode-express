@@ -10,7 +10,7 @@ export function injectProxy(enableStyleSheetsProxy: boolean, enableCustomElement
         cleaners.splice(0);
     }
 
-    function documentEventListener(type: string, listener: (e: CustomEvent) => void, options?: AddEventListenerOptions) {
+    function documentEventListener(type: string, listener: ((e: CustomEvent) => void) | ((e: MouseEvent) => void), options?: AddEventListenerOptions) {
         document.addEventListener(type, listener as EventListener, options);
         cleaners.push(() => document.removeEventListener(type, listener as EventListener));
     }
@@ -224,18 +224,20 @@ export function injectProxy(enableStyleSheetsProxy: boolean, enableCustomElement
 
     documentEventListener('__darkreader__blobURLCheckRequest', checkBlobURLSupport);
 
-    function checkImage(e: CustomEvent) {
-        const {url} = e.detail;
-        const respond = (loaded: boolean) => {
-            document.dispatchEvent(new CustomEvent('__darkreader__imageCheckResponse', {detail: {url, loaded}}));
-        };
-        const image = new Image();
-        image.onload = () => respond(true);
-        image.onerror = () => respond(false);
-        image.src = url;
+    function checkImage(e: MouseEvent) {
+        const image = e.relatedTarget as HTMLImageElement;
+        image.src = image.dataset.url!;
     }
 
     documentEventListener('__darkreader__imageCheckRequest', checkImage);
+
+    function checkCSS(e: MouseEvent) {
+        const link = e.relatedTarget as HTMLLinkElement;
+        link.href = link.dataset.url!;
+        (document.head || document.documentElement).append(link);
+    }
+
+    documentEventListener('__darkreader__cssCheckRequest', checkCSS);
 
     if (enableStyleSheetsProxy) {
         overrideProperty(Document, 'styleSheets', {
@@ -382,4 +384,22 @@ export function injectProxy(enableStyleSheetsProxy: boolean, enableCustomElement
             };
         });
     });
+}
+
+export function handleLayoutRequests(): void {
+    const {apply} = Reflect;
+    const {preventDefault, stopImmediatePropagation, composedPath} = Event.prototype;
+    const {getBoundingClientRect} = Element.prototype;
+    const getClientHeight = Object.getOwnPropertyDescriptor(Element.prototype, 'clientHeight')!.get!;
+    const getDocumentElement = Object.getOwnPropertyDescriptor(Document.prototype, 'documentElement')!.get!;
+    const doc = document;
+
+    window.addEventListener('__darkreader__calculateLayout', (e) => {
+        apply(stopImmediatePropagation, e, []);
+        const root = apply(getDocumentElement, doc, []);
+        const target = apply(composedPath, e, [])[0];
+        root && apply(getClientHeight, root, []);
+        target !== doc && apply(getBoundingClientRect, target, []);
+        apply(preventDefault, e, []);
+    }, true);
 }
